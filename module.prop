@@ -1,0 +1,11 @@
+id=PUIThemeForAOSP
+name=PUI Theme For Stock Android
+themeAPI=38.0.1
+latestAPI=3801
+supportAPI=36,36.1,37,37.1,37.2,3801
+patchDate=2026-12-01
+version=18.0.100
+versionCode=180010000
+author=天伞桜
+description=Support Pixel Android 16-18 & Android 16-18 Beta & Android Canary and Stock Android Rom.
+updateJson=https://raw.githubusercontent.com/sakurakingfifth-debug/pui-themed-stock-android/main/update.json
