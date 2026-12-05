@@ -16,6 +16,12 @@ const PUI_I18N = {
   langLabel: "语言", langAuto: "跟随系统",
   loading: "正在读取模块信息…",
   demoChip: "演示模式",
+  updLabel: "在线更新", updCheck: "检查更新", updChecking: "检查中…",
+  updLatest: "已是最新版本 v{v}", updFail: "检查失败，请在管理器内检查更新",
+  updDemo: "演示模式：未联网检查", updNewTitle: "发现新版本",
+  updVer: "最新版本", updCode: "版本号", updOpen: "打开发布页",
+  updNewHint: "KernelSU / Magisk 也会自动读取 update.json，可直接在模块卡片上更新。",
+
   note1: "因为模块会跨多个系统，所以会出现某些叠加层 ［资源不匹配］ 属于正常现象，并非模块异常。",
   note2: "而显示 ［目标应用未安装］ 则是你没有安装对应美化覆盖的APP，也属于正常现象，并非模块异常。",
 
@@ -86,6 +92,12 @@ const PUI_I18N = {
   langLabel: "Language", langAuto: "System",
   loading: "Reading module info…",
   demoChip: "Demo mode",
+  updLabel: "Online update", updCheck: "Check", updChecking: "Checking…",
+  updLatest: "Up to date (v{v})", updFail: "Check failed, use the manager instead",
+  updDemo: "Demo mode: network check skipped", updNewTitle: "New version available",
+  updVer: "Version", updCode: "Version code", updOpen: "Open release page",
+  updNewHint: "KernelSU / Magisk also reads update.json automatically and can update from the module card.",
+
   note1: "This module spans several systems, so some overlays showing ［resource mismatch］ is normal, not a module fault.",
   note2: "“Target app not installed” means the app that the overlay themes is not installed — ［also normal, not a fault］.",
 

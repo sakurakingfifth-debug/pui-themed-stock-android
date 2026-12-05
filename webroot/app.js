@@ -12,6 +12,9 @@ try {
 const DEMO = /[?&]demo=1/.test(location.search) ||
   (!BRIDGE && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === "file:"));
 
+const RAW_UPDATE = "https://raw.githubusercontent.com/sakurakingfifth-debug/pui-themed-stock-android/main/update.json";
+const RELEASE_TAG = "https://github.com/sakurakingfifth-debug/pui-themed-stock-android/releases/tag/v";
+
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => {
   const n = document.createElement(tag);
@@ -97,8 +100,8 @@ const st = { prop: {}, flags: {}, dev: {}, mgr: {}, meta: "", count: {}, files: 
 
 function demoRaw() {
   const lines = [
-    "@@PROP", "id=" + MOD_ID, "name=PUI Theme For Stock Android", "version=18.0.101",
-    "versionCode=180010100", "themeAPI=38.0.1", "supportAPI=36,36.1,37,37.1,37.2,3801", "author=天伞桜",
+    "@@PROP", "id=" + MOD_ID, "name=PUI Theme For Stock Android", "version=18.0.102",
+    "versionCode=180010200", "themeAPI=38.0.1", "supportAPI=36,36.1,37,37.1,37.2,3801", "author=天伞桜",
     "@@FLAGS", "disable=0", "remove=0", "update=0",
     "@@DEV", "model=Pixel 9 Pro XL", "android=17", "sdk=37", "build=DP21.261120.006",
     "kernel=6.1.128-android17", "selinux=Enforcing",
@@ -408,6 +411,59 @@ function openSheet(o, k) {
 }
 function closeSheet() { $("#sheet").classList.remove("show"); }
 
+function openRelease(v) {
+  const url = RELEASE_TAG + encodeURIComponent(v);
+  if (BRIDGE) { sh("am start -a android.intent.action.VIEW -d '" + url + "'").catch(function () {}); return; }
+  try { window.open(url, "_blank"); } catch (e) {}
+}
+
+function showUpdateSheet(j) {
+  $("#sheetTitle").textContent = t("updNewTitle");
+  const body = $("#sheetBody"); body.textContent = "";
+  const rows = el("div", "rows");
+  const row = (l, r) => {
+    const x = el("div", "row");
+    x.appendChild(el("span", "l", l));
+    x.appendChild(el("span", "r", r == null || r === "" ? "—" : String(r)));
+    rows.appendChild(x);
+  };
+  row(t("updVer"), "v" + j.version);
+  row(t("updCode"), j.versionCode);
+  body.appendChild(rows);
+  body.appendChild(el("p", "hint", t("updNewHint")));
+  const acts = el("div", "actions");
+  const b = document.createElement("button");
+  b.className = "btn primary";
+  b.textContent = t("updOpen");
+  b.onclick = () => openRelease(j.version);
+  acts.appendChild(b);
+  body.appendChild(acts);
+  $("#sheet").classList.add("show");
+}
+
+async function checkUpdate() {
+  const btn = $("#updBtn");
+  if (!btn || btn.disabled) return;
+  if (DEMO) { toast(t("updDemo")); return; }
+  btn.disabled = true;
+  btn.textContent = t("updChecking");
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(RAW_UPDATE + "?t=" + Date.now(), { cache: "no-store", signal: ctl.signal });
+    clearTimeout(timer);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    if (num(j.versionCode) > num(st.prop.versionCode)) showUpdateSheet(j);
+    else toast(t("updLatest", { v: st.prop.version || "?" }));
+  } catch (e) {
+    toast(t("updFail"));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t("updCheck");
+  }
+}
+
 async function toggleOverlay(o, disable) {
   const f = o[0];
   if (!/^[A-Za-z0-9._-]+$/.test(f)) return false;
@@ -567,6 +623,8 @@ function applyStatic() {
   $("#reload").textContent = t("reload");
   $("#copylog").textContent = t("copyLog");
   $("#refresh").setAttribute("aria-label", t("refresh"));
+  $("#updLabel").textContent = t("updLabel");
+  $("#updBtn").textContent = t("updCheck");
   $("#langLabel").textContent = t("langLabel");
   fillNote("note1", t("note1"));
   fillNote("note2", t("note2"));
@@ -587,6 +645,7 @@ function buildLangSel() {
     list.appendChild(b);
   });
 }
+$("#updBtn").onclick = checkUpdate;
 $("#langBtn").onclick = () => $("#langSheet").classList.add("show");
 $("#langSheet").onclick = (e) => { if (e.target.id === "langSheet") closeLang(); };
 function closeLang() { $("#langSheet").classList.remove("show"); }
